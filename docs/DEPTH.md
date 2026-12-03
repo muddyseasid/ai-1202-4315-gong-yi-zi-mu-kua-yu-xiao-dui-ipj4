@@ -13,6 +13,7 @@
 | M5 | 业务裁决 | 把候选裁决为可接受或排除，记录业务依据和必要的数值。 | `src/captionvol/language_clearance/service.py`、`src/captionvol/language_clearance/clearance_rules.py` | `tests/test_policy.py` |
 | M6 | 线上事件 | 把停用、授权、观测和预约事件绑定在对象修订与生效时刻上。 | `src/captionvol/credit_reviews/service.py`、`src/captionvol/credit_reviews/fold.py` | `tests/test_events.py` |
 | M7 | 响应记录 | 记载查询序号与裁决，产生可对账的结果及操作证据。 | `src/captionvol/revision_claim/service.py`、`src/captionvol/revision_claim/present.py` | `tests/test_receipt.py` |
+| M8 | 批量派单 | 钉住同一发布版与开批信号视图，复用复校流水线生成每人片单，做稀缺公平的排他匹配。 | `src/captionvol/dispatch/service.py`、`src/captionvol/dispatch/contracts.py`、`src/captionvol/dispatch/allocation.py`、`src/captionvol/dispatch/present.py` | `tests/test_dispatch.py` |
 
 ## 运行约束与回归验证
 
@@ -28,5 +29,11 @@
 | TRAP-50 | 两条召回路径分数级差过大 | 采用秩融合，缩放后排序一致 | `src/captionvol/cue_search/postings.py` | `tests/test_recall.py::TestRecall::test_rank_fusion_is_invariant_under_channel_scaling` |
 | TRAP-53 | 同批次其余请求有不同长度 | 按请求独立构造和裁决候选 | `src/captionvol/revision_claim/service.py` | `tests/test_receipt.py::TestReceipt::test_mixed_batch_matches_single_request` |
 | TRAP-54 | 词典更新时旧检索条目被复用 | 联动更新各阶段版本与输入指纹 | `src/captionvol/translation_versions/service.py` | `tests/test_receipt.py::TestReceipt::test_revision_invalidates_every_stage_and_returns_from_new_process` |
+| TRAP-61 | 早报名的多技能者按顺序先选，拿走窄技能者唯一能做的小语种急片 | 最大基数匹配先保覆盖，代价次序先护稀缺片与选择面窄的志愿者 | `src/captionvol/dispatch/allocation.py` | `tests/test_dispatch.py::TestDispatchAllocation::test_headline_rare_film_goes_to_its_only_capable_volunteer` |
+| TRAP-62 | 只按技能稀缺派人会让先报名者整批空等 | 匹配以最大覆盖为第一目标，报名次序作为同代价仲裁；落选者仍返回完整片单 | `src/captionvol/dispatch/allocation.py` | `tests/test_dispatch.py::TestDispatchAllocation::test_registration_order_breaks_identical_claims_and_early_wins_only_film` |
+| TRAP-63 | 同一短片在一批中被派给两人 | 短片到汇点容量恒为 1，分配边经残余增广匹配，`assignments` 中片 key 唯一 | `src/captionvol/dispatch/allocation.py` | `tests/test_dispatch.py::TestDispatchAllocation::test_same_film_is_dispatched_to_at_most_one_volunteer` |
+| TRAP-64 | 开批前已认领或停校的短片混入某志愿者片单 | 开批时刻一次性折叠信号并生成整批排除闸门，对所有志愿者硬过滤 | `src/captionvol/dispatch/service.py` | `tests/test_dispatch.py::TestDispatchAllocation::test_preopen_claimed_film_is_excluded_from_whole_batch`、`test_preopen_stopped_film_is_excluded_from_whole_batch` |
+| TRAP-65 | 片单切版后回滚，批次召回与排位跨版混单 | 批次单事务钉住同一 Edition 对象与严格 as-of 视图，各阶段版本守卫，响应四项版本同号 | `src/captionvol/dispatch/service.py` | `tests/test_dispatch.py::TestDispatchAllocation::test_rollback_reissues_whole_batch_from_same_rolled_back_edition` |
+| TRAP-66 | 匹配引擎残余反向边代价丢失导致增广退化为贪心 | 反向边承载取反的字典序代价，6000+ 随机图与暴力最优比对一致 | `src/captionvol/dispatch/allocation.py` | `tests/test_dispatch.py::TestPureAllocation`（及仓库外随机比对脚本） |
 
-变动的完整示例在 `sample_data/caption-drops.json`。依次执行登记、发布、正常查询、线上事件、退化查询、增量发布及回滚，由 `demo` 在独立台账重放。
+变动的完整示例在 `sample_data/caption-drops.json`。依次执行登记、发布、正常查询、线上事件、退化查询、增量发布及回滚，由 `demo` 在独立台账重放，并在回滚后的同一版上追加 `dispatch` 派单阶段（示例包见样例数据的 `dispatch` 字段）。

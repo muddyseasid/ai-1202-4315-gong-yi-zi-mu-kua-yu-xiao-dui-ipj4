@@ -422,5 +422,48 @@
     "limit": 6,
     "query": "找 proofread",
     "request": "replay-normal"
+  },
+  "dispatch": {
+    "at": 1796177020,
+    "batch": "replay-dispatch",
+    "capacity": 1,
+    "policy": "balanced",
+    "volunteers": [
+      {
+        "id": "replay-en-reviewer",
+        "joined_at": 1796100000,
+        "limit": 6,
+        "query": "找 proofread",
+        "request": "replay-dispatch-en",
+        "role": "reviewer",
+        "facts": {
+          "available": [
+            "transcript",
+            "timing"
+          ],
+          "min_seconds": 20,
+          "require_credit": true,
+          "source_lang": "en",
+          "target_lang": "yue"
+        }
+      },
+      {
+        "id": "replay-fr-timing",
+        "joined_at": 1796110000,
+        "limit": 6,
+        "query": "复校",
+        "request": "replay-dispatch-fr",
+        "role": "reviewer",
+        "facts": {
+          "available": [
+            "timing"
+          ],
+          "min_seconds": 20,
+          "require_credit": false,
+          "source_lang": "fr",
+          "target_lang": "zh"
+        }
+      }
+    ]
   }
 }

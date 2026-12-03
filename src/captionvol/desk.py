@@ -5,6 +5,7 @@ from .cue_search import service as finder
 from .language_clearance import service as review
 from .credit_reviews import service as signals
 from .revision_claim import service as results
+from .dispatch.service import dispatch_batch
 from .domain import MARKET, FIELD_RULES
 from .primitives import Principal, Problem, RequestFrame, integer, key, moment, record, vector
 from .store import Store
@@ -49,6 +50,14 @@ class Desk:
     def lookup_many(self, packet, delegated_reader):
         with self.store.transaction(write=True) as write:
             return self.respond(write,vector(packet.get('queries'),'queries',24),delegated_reader)
+
+    def dispatch(self, packet, coordinator=None):
+        with self.store.transaction(write=False) as connection:
+            return dispatch_batch(connection, packet, coordinator)
+
+    def plan_dispatch(self, packet, coordinator=None):
+        """``dispatch`` 的语义别名：同一版上的批量派单规划。"""
+        return self.dispatch(packet, coordinator)
 
     def respond(self, connection, question_set, delegated_reader):
         snapshot = versions.head(connection)

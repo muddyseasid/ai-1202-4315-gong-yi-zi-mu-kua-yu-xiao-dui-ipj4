@@ -33,7 +33,8 @@ def authorized(header, *, write=False):
 class Routes:
     def __init__(self, desk):
         self.desk = desk
-        self.reader = {ROUTE:desk.lookup, f'{ROUTE}/batch':desk.lookup_many}
+        self.reader = {ROUTE:desk.lookup, f'{ROUTE}/batch':desk.lookup_many,
+                       '/api/dispatch':desk.dispatch}
         self.editor = {'/api/import':desk.stage,'/api/publish':desk.release,'/api/rollback':desk.restore,'/api/signals':desk.update}
         self.getters = {'/healthz':desk.health,'/api/state':desk.inspect,'/routes':self.inventory}
 

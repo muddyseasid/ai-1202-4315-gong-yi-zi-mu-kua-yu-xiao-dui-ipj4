@@ -34,7 +34,8 @@ def replay(desk):
     current = desk.lookup({**plan['normal'],'request':'replay-published','at':plan['at']+150},role)
     recovery = desk.restore({'expected':next_edition['edition'],'target':first['edition'],'at':plan['at']+220})
     restored = desk.lookup({**plan['normal'],'request':'replay-restored','at':plan['at']+220},role)
+    dispatch = desk.dispatch(plan['dispatch'], principal('operator','replay-coordinator'))
     return {'health':desk.health(),'initial_import':staged,'initial_release':first,'normal_signals':initial_events,
             'normal':live,'degraded':degraded,'delta_import':revision,'next_release':next_edition,
-            'updated':current,'rollback':recovery,'restored':restored}
+            'updated':current,'rollback':recovery,'restored':restored,'dispatch':dispatch}
 

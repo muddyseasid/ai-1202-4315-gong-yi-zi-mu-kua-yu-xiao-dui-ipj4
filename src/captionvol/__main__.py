@@ -44,6 +44,8 @@ class Console:
                 return self.desk.restore(values)
             case 'signal':
                 return self.desk.update(values)
+            case 'dispatch':
+                return self.desk.dispatch(values, principal(self.options.role))
             case _:
                 return self.desk.lookup(values,principal(self.options.role))
 
@@ -64,6 +66,9 @@ def parser():
     for mutation in ('import','publish','rollback','signal'):
         entry = entries.add_parser(mutation)
         entry.add_argument('--input',default='-',type=lambda value: value if value=='-' else Path(value))
+    dispatch = entries.add_parser('dispatch', help='按同一发布版为多位志愿者派单')
+    dispatch.add_argument('--input',default='-',type=lambda value: value if value=='-' else Path(value))
+    dispatch.add_argument('--role',default='operator',choices=('reader','reviewer','operator'))
     return root
 
 
